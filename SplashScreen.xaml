@@ -1,0 +1,23 @@
+﻿<Window x:Class="PdfExporter.App.SplashScreen"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Loading..." 
+        Height="362" 
+        Width="685"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Topmost="True">
+    <Grid>
+        <Border CornerRadius="10" Background="White">
+            <MediaElement x:Name="videoPlayer"
+                         LoadedBehavior="Manual"
+                         UnloadedBehavior="Stop"
+                         Stretch="Fill"
+                         MediaEnded="VideoPlayer_MediaEnded"
+                         MediaFailed="VideoPlayer_MediaFailed"/>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Pdf Export</Name>
+    <Assembly>C:\ProgramData\Autodesk\Revit\Addins\2022\PdfExporter\PdfExporter.dll</Assembly>
+    <FullClassName>PdfExporter.App.ExternalApp</FullClassName>
+    <ClientId>CD8C0917-5636-4611-A413-343908F537E8</ClientId>
+    <VendorId>TLA1</VendorId>
+    <VendorDescription>Tangent LA</VendorDescription>
+    <Text>PDF Exporter</Text>
+    <Description>Export sheets to PDF with parameter-based file names.</Description>
+    <VisibilityMode>NotVisibleWhenNoActiveDocument</VisibilityMode>
+  </AddIn>
+</RevitAddIns>
+
+
+
+

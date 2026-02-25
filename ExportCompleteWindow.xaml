@@ -1,0 +1,370 @@
+﻿<Window x:Class="PdfExporter.UI.ExportCompleteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Export Complete"
+        Height="787"
+        Width="807"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        MinHeight="450"
+        MinWidth="650">
+    <Window.Resources>
+        <!-- Universal Button Style with Rounded Corners -->
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#F0F0F0"/>
+            <Setter Property="BorderBrush" Value="#ABABAB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#E5F1FB"/>
+                                <Setter Property="BorderBrush" Value="#0078D4"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#CCE4F7"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Style for section headers -->
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+            <Setter Property="Foreground" Value="#1E1E1E"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header with icon, title and logo -->
+        <Border Grid.Row="0" Background="#F8F9FA" Padding="25,20" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Header content -->
+                <StackPanel Grid.Column="0">
+                    <!-- Status Icon -->
+                    <TextBlock x:Name="StatusIcon"
+                               FontSize="48"
+                               HorizontalAlignment="Left"
+                               Margin="0,0,0,10"
+                               Text="📋"
+                               Foreground="#2C3E50"/>
+
+                    <!-- Main Title -->
+                    <TextBlock x:Name="MainTitle"
+                               Text="Export Completed Successfully!"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Foreground="#2C3E50"/>
+
+                    <!-- Subtitle with counts -->
+                    <TextBlock x:Name="SubTitle"
+                               Text="All files have been exported"
+                               FontSize="13"
+                               Foreground="#7F8C8D"/>
+                </StackPanel>
+
+                <!-- Logo on the right -->
+                <Image Grid.Column="1"
+                       Source="Images/TangentLogo.png"
+                       Height="50"
+                       Stretch="Uniform"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Top"
+                       Margin="0,10,0,0"/>
+            </Grid>
+        </Border>
+
+        <!-- Main Content -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="25,20">
+            <StackPanel>
+                <!-- Export Summary -->
+                <GroupBox Header="Export Summary" Margin="0,0,0,15" Padding="5">
+                    <GroupBox.HeaderTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" FontWeight="Bold" FontSize="14" Foreground="#2C3E50"/>
+                        </DataTemplate>
+                    </GroupBox.HeaderTemplate>
+                    <Grid Margin="15,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- PDF Count -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Margin="0,5">
+                            <TextBlock Text="📄 PDF Files:" FontWeight="SemiBold" Width="120" FontSize="13"/>
+                        </StackPanel>
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="PdfCount" Text="0 files" Margin="15,5,0,5" FontSize="13" Foreground="#555"/>
+
+                        <!-- DWG Count -->
+                        <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Margin="0,5">
+                            <TextBlock Text="📐 DWG Files:" FontWeight="SemiBold" Width="120" FontSize="13"/>
+                        </StackPanel>
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="DwgCount" Text="0 files" Margin="15,5,0,5" FontSize="13" Foreground="#555"/>
+
+                        <!-- NWC Count -->
+                        <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Margin="0,5">
+                            <TextBlock Text="🏗️ NWC Files:" FontWeight="SemiBold" Width="120" FontSize="13"/>
+                        </StackPanel>
+                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="NwcCount" Text="0 files" Margin="15,5,0,5" FontSize="13" Foreground="#555"/>
+
+                        <!-- IFC Count -->
+                        <StackPanel Grid.Row="3" Grid.Column="0" Orientation="Horizontal" Margin="0,5">
+                            <TextBlock Text="🏢 IFC Files:" FontWeight="SemiBold" Width="120" FontSize="13"/>
+                        </StackPanel>
+                        <TextBlock Grid.Row="3" Grid.Column="1" x:Name="IfcCount" Text="0 files" Margin="15,5,0,5" FontSize="13" Foreground="#555"/>
+                    </Grid>
+                </GroupBox>
+
+                <!-- Output Folders -->
+                <GroupBox Header="Output Folders" Margin="0,0,0,15" Padding="5">
+                    <GroupBox.HeaderTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" FontWeight="Bold" FontSize="14" Foreground="#2C3E50"/>
+                        </DataTemplate>
+                    </GroupBox.HeaderTemplate>
+                    <StackPanel Margin="15,10">
+                        <!-- Main folder -->
+                        <Grid x:Name="MainFolderPanel" Margin="0,5" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="📁" FontSize="18" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" x:Name="MainFolderPath" 
+                                       TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" Foreground="#555"/>
+                            <Button Grid.Column="2" Content="Open Folder" 
+                                    Width="110" Margin="15,0,0,0"
+                                    Click="OpenMainFolder_Click"/>
+                        </Grid>
+
+                        <!-- PDF folder -->
+                        <Grid x:Name="PdfFolderPanel" Margin="0,5" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="📄" FontSize="18" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="PDF:" FontWeight="SemiBold" Margin="0,0,10,0" VerticalAlignment="Center" FontSize="12"/>
+                            <TextBlock Grid.Column="2" x:Name="PdfFolderPath" 
+                                       TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" Foreground="#555"/>
+                            <Button Grid.Column="3" Content="Open" 
+                                    Width="70" Margin="15,0,0,0"
+                                    Click="OpenPdfFolder_Click"/>
+                        </Grid>
+
+                        <!-- DWG folder -->
+                        <Grid x:Name="DwgFolderPanel" Margin="0,5" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="📐" FontSize="18" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="DWG:" FontWeight="SemiBold" Margin="0,0,10,0" VerticalAlignment="Center" FontSize="12"/>
+                            <TextBlock Grid.Column="2" x:Name="DwgFolderPath" 
+                                       TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" Foreground="#555"/>
+                            <Button Grid.Column="3" Content="Open" 
+                                    Width="70" Margin="15,0,0,0"
+                                    Click="OpenDwgFolder_Click"/>
+                        </Grid>
+
+                        <!-- NWC folder -->
+                        <Grid x:Name="NwcFolderPanel" Margin="0,5" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="🏗️" FontSize="18" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="NWC:" FontWeight="SemiBold" Margin="0,0,10,0" VerticalAlignment="Center" FontSize="12"/>
+                            <TextBlock Grid.Column="2" x:Name="NwcFolderPath" 
+                                       TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" Foreground="#555"/>
+                            <Button Grid.Column="3" Content="Open" 
+                                    Width="70" Margin="15,0,0,0"
+                                    Click="OpenNwcFolder_Click"/>
+                        </Grid>
+
+                        <!-- IFC folder -->
+                        <Grid x:Name="IfcFolderPanel" Margin="0,5" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="🏢" FontSize="18" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="IFC:" FontWeight="SemiBold" Margin="0,0,10,0" VerticalAlignment="Center" FontSize="12"/>
+                            <TextBlock Grid.Column="2" x:Name="IfcFolderPath" 
+                                       TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" Foreground="#555"/>
+                            <Button Grid.Column="3" Content="Open" 
+                                    Width="70" Margin="15,0,0,0"
+                                    Click="OpenIfcFolder_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Errors Section (if any) -->
+                <GroupBox x:Name="ErrorsSection" Header="⚠ Warnings and Errors" 
+                          Margin="0,0,0,15" Visibility="Collapsed" Padding="5">
+                    <GroupBox.HeaderTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" FontWeight="Bold" FontSize="14" Foreground="#D32F2F"/>
+                        </DataTemplate>
+                    </GroupBox.HeaderTemplate>
+                    <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto" Margin="10">
+                        <TextBox x:Name="ErrorsTextBox" 
+                                 IsReadOnly="True"
+                                 TextWrapping="Wrap"
+                                 Background="#FFEBEE"
+                                 Foreground="#C62828"
+                                 BorderThickness="1"
+                                 BorderBrush="#FFCDD2"
+                                 Padding="10"
+                                 FontFamily="Consolas"
+                                 FontSize="11"/>
+                    </ScrollViewer>
+                </GroupBox>
+
+                <!-- Additional Information -->
+                <Expander Header="📋 Export Details" IsExpanded="False" Margin="0,0,0,10">
+                    <Expander.HeaderTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" FontWeight="SemiBold" FontSize="13" Foreground="#2C3E50"/>
+                        </DataTemplate>
+                    </Expander.HeaderTemplate>
+                    <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="4" Margin="5">
+                        <TextBox x:Name="DetailsTextBox"
+                                 IsReadOnly="True"
+                                 TextWrapping="Wrap"
+                                 Background="#FAFAFA"
+                                 BorderThickness="0"
+                                 Padding="12"
+                                 FontFamily="Consolas"
+                                 FontSize="11"
+                                 MaxHeight="300"
+                                 VerticalScrollBarVisibility="Auto"/>
+                    </Border>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer with action buttons -->
+        <Border Grid.Row="2" Background="#F8F9FA" Padding="25,15" BorderBrush="#E0E0E0" BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Export time and info -->
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock x:Name="ExportTime" 
+                               Text="Export completed in 0 seconds"
+                               Foreground="#7F8C8D"
+                               FontSize="12"
+                               FontWeight="SemiBold"/>
+                    <TextBlock Text="All operations completed successfully"
+                               Foreground="#95A5A6"
+                               FontSize="10"
+                               Margin="0,2,0,0"/>
+                </StackPanel>
+
+                <!-- Action buttons -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="BtnOpenPrimaryFolder"
+                            Content="📂 Open Export Folder"
+                            Width="170"
+                            Height="36"
+                            Margin="0,0,12,0"
+                            FontWeight="SemiBold"
+                            FontSize="13"
+                            Click="OpenPrimaryFolder_Click">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="#0078D4"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="Padding" Value="12,8"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="4"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="#005A9E"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter Property="Background" Value="#004578"/>
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter Property="Opacity" Value="0.5"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <Button Content="Close"
+                            Width="100"
+                            Height="36"
+                            IsDefault="True"
+                            FontWeight="SemiBold"
+                            FontSize="13"
+                            Click="Close_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

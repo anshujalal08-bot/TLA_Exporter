@@ -1,0 +1,126 @@
+<Window x:Class="PdfExporter.UI.TableGenAddDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add Table" 
+        Width="550" Height="550"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F5F5F5">
+    
+    <Window.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Width" Value="120"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="#333333"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0,0,15,0"/>
+        </Style>
+        
+        <Style x:Key="FieldControl" TargetType="Control">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+    </Window.Resources>
+    
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
+            <TextBlock Text="TLA" FontSize="20" FontWeight="Bold" Foreground="#00A0E3"/>
+            <TextBlock Text="TableGen" FontSize="20" FontWeight="Light" Foreground="#666666" Margin="5,0"/>
+        </StackPanel>
+        
+        <!-- Form Fields -->
+        <Border Grid.Row="1" Background="White" BorderBrush="#E0E0E0" BorderThickness="1" Padding="20">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- Source -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="Source" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox x:Name="CmbSource" Width="280" Style="{StaticResource FieldControl}"
+                                  SelectionChanged="CmbSource_SelectionChanged">
+                            <ComboBoxItem Content="Excel" IsSelected="True"/>
+                            <ComboBoxItem Content="CSV"/>
+                        </ComboBox>
+                    </StackPanel>
+                    
+                    <!-- Type -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="Type" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox x:Name="CmbType" Width="280" Style="{StaticResource FieldControl}"
+                                  SelectionChanged="CmbType_SelectionChanged">
+                            <ComboBoxItem Content="Table" IsSelected="True"/>
+                            <ComboBoxItem Content="Named Range"/>
+                            <ComboBoxItem Content="Whole Sheet"/>
+                        </ComboBox>
+                    </StackPanel>
+                    
+                    <!-- File Path -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="File Path" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="TxtFilePath" Width="240" Style="{StaticResource FieldControl}" IsReadOnly="True"/>
+                        <Button x:Name="BtnBrowse" Content="..." Width="35" Height="28" Margin="5,0,0,0"
+                                Click="BtnBrowse_Click"/>
+                    </StackPanel>
+                    
+                    <!-- Number of Copies -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="Number of Copies" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="TxtCopies" Width="280" Text="1" Style="{StaticResource FieldControl}"/>
+                    </StackPanel>
+                    
+                    <!-- WorkSheet -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="WorkSheet" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox x:Name="CmbWorksheet" Width="280" Style="{StaticResource FieldControl}"
+                                  SelectionChanged="CmbWorksheet_SelectionChanged"/>
+                    </StackPanel>
+                    
+                    <!-- WorkSheet Region -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="WorkSheet Region" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox x:Name="CmbRegion" Width="280" Style="{StaticResource FieldControl}"/>
+                    </StackPanel>
+                    
+                    <!-- View Type -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="View Type" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox x:Name="CmbViewType" Width="280" Style="{StaticResource FieldControl}">
+                            <ComboBoxItem Content="Schedule View" IsSelected="True"/>
+                            <ComboBoxItem Content="Legend View"/>
+                            <ComboBoxItem Content="Drafting View"/>
+                        </ComboBox>
+                    </StackPanel>
+                    
+                    <!-- View Scale -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="View Scale 1:" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="TxtScale" Width="280" Text="1" Style="{StaticResource FieldControl}"/>
+                    </StackPanel>
+                    
+                    <!-- Help Link -->
+                    <StackPanel Orientation="Horizontal" Margin="0,15,0,0">
+                        <TextBlock Text="Do you need help? Check out the " Foreground="#666666"/>
+                        <TextBlock Text="tutorials." Foreground="#0066CC" TextDecorations="Underline" Cursor="Hand"
+                                   MouseDown="Tutorials_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+        
+        <!-- Buttons -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+            <Button x:Name="BtnDialogCancel" Content="Cancel" Width="80" Height="32"
+                    Background="#FFFFFF" BorderBrush="#CCCCCC" Margin="0,0,10,0"
+                    Click="BtnDialogCancel_Click"/>
+            <Button x:Name="BtnOk" Content="Ok" Width="80" Height="32"
+                    Background="#00A0E3" Foreground="White" BorderThickness="0"
+                    Click="BtnOk_Click" IsEnabled="False"/>
+        </StackPanel>
+    </Grid>
+</Window>
