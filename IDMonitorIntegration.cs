@@ -1,4 +1,8 @@
+// Copyright 2026 Tangent Landscape Architecture
+// Licensed under the Apache License, Version 2.0
+
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,28 +13,31 @@ using System.Timers;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json;
+using PdfExporter;
 
 namespace TLAExporter
 {
     /// <summary>
     /// Tangent ID Monitor Integration
-    /// Add this class to your TLA Exporter project and call Initialize() from your IExternalApplication.OnStartup()
+    /// Reports Revit usage to cloud dashboard.
+    /// 
+    /// CHANGES from original:
+    ///   - Uses AppConfig for server URL and API key (no hardcoded secrets)
+    ///   - Uses ConcurrentDictionary for thread safety
+    ///   - Respects EnableIdMonitor config flag
+    ///   - Logs errors to AppLogger
     /// </summary>
     public static class IDMonitorIntegration
     {
-        // Configuration - Update these values if needed
-        private const string CLOUD_API_URL = "http://141.145.153.32:5000";
-        private const string API_KEY = "Tangent@2026";
-        private const int REPORT_INTERVAL_SECONDS = 30;
-
         private static Timer _reportTimer;
         private static HttpClient _httpClient;
         private static UIControlledApplication _uiApp;
         private static string _revitVersion = "";
         private static string _currentProject = "";
 
-        // Track all open documents with their versions
-        private static Dictionary<string, OpenProjectInfo> _openProjects = new Dictionary<string, OpenProjectInfo>();
+        // FIX: Thread-safe collection (was plain Dictionary)
+        private static ConcurrentDictionary<string, OpenProjectInfo> _openProjects =
+            new ConcurrentDictionary<string, OpenProjectInfo>();
 
         private static bool _isInitialized = false;
 
@@ -42,22 +49,28 @@ namespace TLAExporter
         }
 
         /// <summary>
-        /// Initialize the ID Monitor integration
-        /// Call this from your IExternalApplication.OnStartup() method
+        /// Initialize the ID Monitor integration.
+        /// Call from IExternalApplication.OnStartup().
         /// </summary>
-        /// <param name="application">The UIControlledApplication from Revit</param>
         public static void Initialize(UIControlledApplication application)
         {
             if (_isInitialized) return;
+
+            // FIX: Respect config flag
+            if (!PdfExporter.AppConfig.EnableIdMonitor)
+            {
+                PdfExporter.AppLogger.Info("ID Monitor disabled by config");
+                return;
+            }
 
             try
             {
                 _uiApp = application;
                 _revitVersion = application.ControlledApplication.VersionName;
 
-                // Initialize HTTP client
+                // FIX: Use config for URL and API key
                 _httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-                _httpClient.DefaultRequestHeaders.Add("X-API-Key", API_KEY);
+                _httpClient.DefaultRequestHeaders.Add("X-API-Key", PdfExporter.AppConfig.ApiKey);
 
                 // Subscribe to document events
                 application.ControlledApplication.DocumentOpened += OnDocumentOpened;
@@ -65,8 +78,8 @@ namespace TLAExporter
                 application.ControlledApplication.DocumentClosing += OnDocumentClosing;
                 application.ViewActivated += OnViewActivated;
 
-                // Start periodic reporting
-                _reportTimer = new Timer(REPORT_INTERVAL_SECONDS * 1000);
+                // Start periodic reporting using config interval
+                _reportTimer = new Timer(PdfExporter.AppConfig.ReportIntervalSeconds * 1000);
                 _reportTimer.Elapsed += OnReportTimerElapsed;
                 _reportTimer.AutoReset = true;
                 _reportTimer.Start();
@@ -75,19 +88,18 @@ namespace TLAExporter
                 Task.Run(() => ReportToCloudAsync());
 
                 _isInitialized = true;
+                PdfExporter.AppLogger.Info($"ID Monitor initialized (interval: {PdfExporter.AppConfig.ReportIntervalSeconds}s)");
             }
             catch (Exception ex)
             {
-                // Log error but don't crash Revit
-                System.Diagnostics.Debug.WriteLine($"IDMonitor Init Error: {ex.Message}");
+                PdfExporter.AppLogger.Error("IDMonitor Init Error", ex);
             }
         }
 
         /// <summary>
-        /// Shutdown the ID Monitor integration
-        /// Call this from your IExternalApplication.OnShutdown() method
+        /// Shutdown the ID Monitor integration.
+        /// Call from IExternalApplication.OnShutdown().
         /// </summary>
-        /// <param name="application">The UIControlledApplication from Revit</param>
         public static void Shutdown(UIControlledApplication application)
         {
             try
@@ -110,12 +122,14 @@ namespace TLAExporter
 
                 _httpClient?.Dispose();
                 _isInitialized = false;
+
+                PdfExporter.AppLogger.Info("ID Monitor shutdown complete");
             }
             catch { }
         }
 
         /// <summary>
-        /// Manually report current status (can be called from commands)
+        /// Manually report current status
         /// </summary>
         public static void ReportNow()
         {
@@ -124,9 +138,7 @@ namespace TLAExporter
 
         /// <summary>
         /// Update project info from a command context
-        /// Call this from your ExternalCommand.Execute() if needed
         /// </summary>
-        /// <param name="uiapp">UIApplication from command</param>
         public static void UpdateFromCommand(UIApplication uiapp)
         {
             try
@@ -137,9 +149,8 @@ namespace TLAExporter
                     _revitVersion = uiapp.Application.VersionName;
                     _currentProject = GetProjectName(doc);
 
-                    // Add to open projects if not already tracked
                     var docPath = doc.PathName ?? doc.Title;
-                    if (!string.IsNullOrEmpty(docPath) && !_openProjects.ContainsKey(docPath))
+                    if (!string.IsNullOrEmpty(docPath))
                     {
                         _openProjects[docPath] = new OpenProjectInfo
                         {
@@ -167,7 +178,6 @@ namespace TLAExporter
                     var projectName = GetProjectName(doc);
                     var docPath = doc.PathName ?? doc.Title;
 
-                    // Track this document
                     _openProjects[docPath] = new OpenProjectInfo
                     {
                         ProjectName = projectName,
@@ -176,6 +186,7 @@ namespace TLAExporter
                     };
 
                     _currentProject = projectName;
+                    PdfExporter.AppLogger.Info($"Document opened: {projectName}");
                     Task.Run(() => ReportToCloudAsync());
                 }
             }
@@ -201,14 +212,12 @@ namespace TLAExporter
         {
             try
             {
-                // Remove the closing document from tracking
                 if (!string.IsNullOrEmpty(_closingDocumentPath))
                 {
-                    _openProjects.Remove(_closingDocumentPath);
+                    _openProjects.TryRemove(_closingDocumentPath, out _);
                     _closingDocumentPath = "";
                 }
 
-                // Update current project to the most recent remaining
                 if (_openProjects.Count > 0)
                 {
                     _currentProject = _openProjects.Values.Last().ProjectName;
@@ -233,7 +242,6 @@ namespace TLAExporter
                     var newProject = GetProjectName(doc);
                     var docPath = doc.PathName ?? doc.Title;
 
-                    // Make sure this document is tracked
                     if (!_openProjects.ContainsKey(docPath))
                     {
                         _openProjects[docPath] = new OpenProjectInfo
@@ -271,11 +279,9 @@ namespace TLAExporter
 
                 var title = doc.Title ?? "";
 
-                // Remove file extension
                 if (title.EndsWith(".rvt", StringComparison.OrdinalIgnoreCase))
                     title = title.Substring(0, title.Length - 4);
 
-                // Remove "_detached" suffix
                 if (title.EndsWith("_detached", StringComparison.OrdinalIgnoreCase))
                     title = title.Substring(0, title.Length - 9);
 
@@ -293,7 +299,6 @@ namespace TLAExporter
             {
                 var userName = Environment.UserName;
 
-                // Convert "anshu.jalaludeen" to "Anshu Jalaludeen"
                 if (userName.Contains("."))
                 {
                     var parts = userName.Split('.');
@@ -315,7 +320,6 @@ namespace TLAExporter
 
             try
             {
-                // Build list of open projects with their Revit versions
                 var openProjectsList = _openProjects.Values.Select(p => new
                 {
                     ProjectName = p.ProjectName,
@@ -332,18 +336,19 @@ namespace TLAExporter
                     OpenProjects = openProjectsList,
                     RevitSessionCount = _openProjects.Count,
                     ClientType = "TLAExporter",
-                    ClientVersion = "1.0.0",
+                    ClientVersion = TLAUpdater.CurrentVersion,
                     LastUpdate = DateTime.UtcNow
                 };
 
                 var json = JsonConvert.SerializeObject(status);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                await _httpClient.PostAsync($"{CLOUD_API_URL}/api/revit/status", content);
+                // FIX: Use config for server URL
+                await _httpClient.PostAsync($"{PdfExporter.AppConfig.ServerUrl}/api/revit/status", content);
             }
             catch
             {
-                // Silently fail - don't interrupt Revit
+                // Silently fail — don't interrupt Revit
             }
         }
 

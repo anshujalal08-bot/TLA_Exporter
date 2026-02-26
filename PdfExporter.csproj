@@ -2,6 +2,7 @@
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
+    <!-- FIX: Consistent LangVersion across ALL configurations -->
     <LangVersion>9.0</LangVersion>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
@@ -37,7 +38,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <DebugType>full</DebugType>
     <PlatformTarget>x64</PlatformTarget>
-    <LangVersion>7.3</LangVersion>
+    <!-- FIX: Removed LangVersion 7.3 override — now inherits 9.0 from top -->
     <ErrorReport>prompt</ErrorReport>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
@@ -46,7 +47,7 @@
     <Optimize>true</Optimize>
     <DebugType>pdbonly</DebugType>
     <PlatformTarget>x64</PlatformTarget>
-    <LangVersion>7.3</LangVersion>
+    <!-- FIX: Removed LangVersion 7.3 override — now inherits 9.0 from top -->
     <ErrorReport>prompt</ErrorReport>
   </PropertyGroup>
   <ItemGroup>
@@ -78,6 +79,8 @@
   <ItemGroup>
     <Compile Include="App.cs" />
     <Compile Include="AppSettings.cs" />
+    <Compile Include="AppConfig.cs" />
+    <Compile Include="AppLogger.cs" />
     <Compile Include="BoolToColorConverter.cs" />
     <Compile Include="BoolToSymbolConverter.cs" />
     <Compile Include="CheckUpdatesCommand.cs" />
@@ -143,6 +146,11 @@
     <Compile Include="AssignViewportWindow.xaml.cs">
       <DependentUpon>AssignViewportWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="SheetIndexCommand.cs" />
+    <Compile Include="ExportHistoryLog.cs" />
+    <Compile Include="ParameterStamperCommand.cs" />
+    <Compile Include="SheetRevisionTrackerCommand.cs" />
+    <Compile Include="QuickBackupCommand.cs" />
   </ItemGroup>
   <ItemGroup>
     <Page Include="ExportCompleteWindow.xaml">
@@ -225,9 +233,14 @@
     <Content Include="TLA_Update_32.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- NEW: Config file deployed alongside DLL -->
+    <Content Include="tla_config.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+    <None Include=".gitignore" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -1,0 +1,10 @@
+{
+  "serverUrl": "http://141.145.153.32:5000",
+  "apiKey": "Tangent@2026",
+  "gitHubOwner": "anshujalal08-bot",
+  "gitHubRepo": "TLA_Exporter",
+  "reportIntervalSeconds": 30,
+  "enableIdMonitor": true,
+  "enableAutoUpdate": true,
+  "useGitHubUpdates": true
+}
